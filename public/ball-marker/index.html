@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ball marker maker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Design your own 3D-printed golf ball marker: names, pictures, edges, colours and a hidden washer for weight. Free, in your browser.">
+<meta property="og:title" content="Ball marker maker"><meta property="og:description" content="Design your own golf ball marker and download a print file. Free, in your browser.">
+<meta property="og:image" content="https://my-3d-printedlife.com/assets/share.png"><meta property="og:url" content="https://my-3d-printedlife.com/ball-marker/"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://my-3d-printedlife.com/ball-marker/"><link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10211a);--ink:light-dark(#13231b,#eef4ef);--soft:light-dark(#5a6a61,#a8b9ae);--line:light-dark(#d5ddd7,#2e463a);--fill:light-dark(#eef3ef,#1a3127);--go:#d3262e;--on:light-dark(#0e5a38,#8fd6a9);--onink:light-dark(#fff,#0b1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 "Archivo Black",sans-serif;margin:0}h2{font:400 21px/1.2 "Archivo Black",sans-serif;margin:0 0 14px}h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:60ch}small{font-size:14px;color:var(--soft)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+:focus-visible{outline:3px solid #f0b400;outline-offset:2px}
+input[type=text],input[type=number],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px}
+input[type=range]{width:100%;accent-color:var(--on);height:32px;margin:0}input[type=checkbox]{width:22px;height:22px;accent-color:var(--on);margin:0;flex:none}
+label{font-weight:600}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.err{color:light-dark(#b3141c,#ff9a94);font-weight:600;margin:8px 0 0}.err:empty{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;color:#fff;background:#14683f repeating-linear-gradient(100deg,#0001 0 90px,#0000 90px 180px);display:flex;flex-direction:column;padding:clamp(16px,3vw,36px);overflow:hidden}
+#home{color:#fff;align-self:start;margin-bottom:8px;padding:6px 0}#stage p{margin:8px 0 0;max-width:40ch;color:#e4f3ea}
+#hold{flex:1;position:relative;min-height:0}#hold::before{content:"";position:absolute;left:18%;right:18%;bottom:9%;height:15%;border-radius:50%;background:radial-gradient(closest-side,#0008,#0000)}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#load{position:absolute;inset:0;display:grid;place-items:center}
+#sides{display:flex;gap:10px;align-items:end;flex-wrap:wrap}#sides button{background:#0b472a;border-color:#ffffff40;color:#fff}#sides button[aria-pressed=true]{background:#fff;color:#0b472a}
+#sides .face{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px}#sides canvas{width:56px;height:56px;display:block}#size{font-size:15px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}#stage{height:auto;z-index:2;padding:12px 16px 10px;top:-120px}#stage h1{font-size:30px;white-space:nowrap}#stage p{margin-top:4px}#hold{flex:none;height:30vh;height:30svh;min-height:180px;max-height:340px}#view{touch-action:none}#size{display:none}#sides{flex-wrap:nowrap;gap:6px}#sides button{padding:4px 10px 4px 6px;font-size:15px;line-height:1.2}#sides .face canvas{width:40px;height:40px}}
+</style>
+<main>
+<section id="stage" aria-label="Your marker">
+  <a id="home" href="/">My 3D Printed Life</a>
+  <h1>Ball marker maker</h1>
+  <p>Design it, download it, print it.</p>
+  <div id="hold"><canvas id="view" tabindex="0" role="img" aria-label="3D view of your marker. Drag, or use the arrow keys, to turn it."></canvas><div id="load">Setting up…</div></div>
+  <div id="sides"><button type="button" class="face" id="side0" aria-pressed="true"><canvas id="flat0" aria-hidden="true"></canvas>Front</button><button type="button" class="face" id="side1" aria-pressed="false"><canvas id="flat1" aria-hidden="true"></canvas>Back</button><button type="button" id="look" aria-pressed="false">See the washer</button></div>
+  <p id="size"></p>
+</section>
+<style>
+#work{padding:clamp(16px,3vw,36px);display:grid;gap:34px}
+#work section{border-top:2px solid var(--ink);padding-top:16px}#work>div:first-child{display:grid;gap:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.group{margin-bottom:18px}.group>label,.group>h3{display:block;margin-bottom:8px}
+#tabs{display:flex;gap:8px;flex-wrap:wrap}.add{border-style:dashed}
+.slide{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:10px}.slide label{font-weight:400;font-size:15px}
+#notes p{background:light-dark(#ffe3f6,#4a1839);border-radius:8px;padding:10px 14px;margin:0 0 10px;max-width:none}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.sw div{display:flex;gap:8px}.sw button{width:44px;padding:0;background:var(--c);border-radius:50%;border:2px solid var(--line)}.sw button[aria-pressed=true]{background:var(--c);border-color:var(--bg);box-shadow:0 0 0 3px var(--ink)}
+#picbox{background:var(--fill);border-radius:10px;padding:14px;margin-bottom:18px;display:grid;gap:14px}#crop{max-width:100%;max-height:240px;display:block;margin-bottom:8px;border-radius:6px;touch-action:none;cursor:crosshair;background:#fff}#map{list-style:none;margin:0;padding:0;display:grid;gap:8px}#map li{display:grid;grid-template-columns:30px auto minmax(0,1fr) 30px;gap:10px;align-items:center}#map label{font-weight:400}#map i{width:30px;height:30px;border-radius:50%;border:1px solid var(--line)}
+</style>
+<div id="work">
+  <div>
+    <div id="tabs" aria-label="Designs"></div>
+    <div class="row"><button type="button" id="undo">Undo</button><button type="button" id="redo">Redo</button><button type="button" id="deldesign">Delete this design</button></div>
+  </div>
+  <section>
+    <h2><span id="facename">Front</span> side</h2>
+    <div id="notes" aria-live="polite"></div>
+    <div class="group"><h3>Frame</h3><div class="pick" id="frame"></div></div>
+    <div class="group"><label for="l1">Top line</label><input type="text" id="l1" maxlength="24" autocomplete="off"></div>
+    <div class="group"><label for="l2">Second line</label><input type="text" id="l2" maxlength="24" autocomplete="off"></div>
+    <div class="group"><h3>Lettering</h3><div class="pick" id="font"></div>
+      <div class="slide" id="s1row"><label for="s1">Top line size</label><input type="range" id="s1" min=".5" max="1.6" step=".02"></div>
+      <div class="slide" id="s2row"><label for="s2">Second line size</label><input type="range" id="s2" min=".5" max="1.6" step=".02"></div></div>
+    <div class="group"><h3>Picture or symbol</h3><div class="pick" id="art"></div><p id="artnote" hidden style="margin-top:8px">The Vegas sign has room for a second line or a symbol, not both. Clear the second line to see it.</p></div>
+    <div id="picbox" hidden>
+      <div class="row"><button type="button" onclick="document.getElementById('file').click()">Choose a picture</button><small>PNG, JPG or SVG. Logos and flat drawings work best.</small></div>
+      <input type="file" id="file" accept="image/*" hidden><p class="err" id="picbad" role="alert"></p>
+      <div id="pictune" hidden style="display:grid;gap:14px"><div><canvas id="crop" aria-label="Your picture. Drag across it to keep only part."></canvas><div class="row"><small>Drag across the picture to keep only part of it.</small><button type="button" id="whole">Use all of it</button></div></div><div><h3>Colours in the picture</h3><div class="pick" id="kn"></div></div><div class="row"><input type="checkbox" id="bg"><label for="bg">Remove the background</label></div><ul id="map"></ul><button type="button" id="frompic">Use the picture’s own colours</button></div>
+    </div>
+    <div class="group" id="move"><div class="slide"><label for="as">Size</label><input type="range" id="as" min=".3" max="2" step=".02"></div><div class="slide"><label for="ax">Left or right</label><input type="range" id="ax" min="-.6" max=".6" step=".01"></div><div class="slide"><label for="ay">Up or down</label><input type="range" id="ay" min="-.6" max=".6" step=".01"></div><button type="button" id="recentre">Put it back</button></div>
+    <div class="sw" id="ctrow"><span>Lettering</span><div id="ct"></div></div>
+    <div class="sw" id="carow"><span id="caname">Symbol</span><div id="ca"></div></div>
+    <div class="sw" id="cfrow"><span>Frame</span><div id="cf"></div></div>
+    <div class="sw" id="cbrow"><span>Inside the frame</span><div id="cb"></div></div>
+  </section>
+<style>
+#edge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#edge button{padding:0 0 8px;overflow:hidden}#edge svg{display:block;width:100%;background:var(--fill);margin-bottom:8px}#edge path{fill:#14683f}#edge button[aria-pressed=true] svg{background:#ffffff30}#edge button[aria-pressed=true] path{fill:var(--onink)}
+#themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:18px}#themes button{display:grid;gap:6px;text-align:left}#themes span{display:flex;height:26px;border-radius:5px;overflow:hidden}#themes i{flex:1}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pal label{display:grid;gap:6px;font-size:15px}.pal input{width:100%;height:52px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.three label{display:grid;gap:6px;font-size:15px}.three span{font-weight:400;color:var(--soft)}
+</style>
+  <section><h2>Edge</h2><div id="edge"></div></section>
+  <section><h2>Colours</h2><div id="themes"></div><div class="pal"><label for="p0">Chip<input type="color" id="p0"></label><label for="p1">Colour 2<input type="color" id="p1"></label><label for="p2">Colour 3<input type="color" id="p2"></label><label for="p3">Colour 4<input type="color" id="p3"></label></div><p style="margin-top:12px"><small>All the designs share these. Any you don’t use are left out of the file.</small></p></section>
+  <section><h2>Washer</h2>
+    <div class="row"><input type="checkbox" id="won"><label for="won">Hide a steel washer inside for weight</label></div>
+    <div id="wbox"><div class="three"><label for="wod">Outside <span class="unit">mm</span><input type="number" id="wod" step="any" min="0" inputmode="decimal"></label><label for="wid">Hole <span class="unit">mm</span><input type="number" id="wid" step="any" min="0" inputmode="decimal"></label><label for="wt">Thickness <span class="unit">mm</span><input type="number" id="wt" step="any" min="0" inputmode="decimal"></label></div>
+    <p class="err" id="washerbad" role="alert"></p><div class="row"><div class="pick" id="unit"></div><button type="button" id="half">½ inch SAE washer</button></div>
+    <p style="margin-top:12px">Measure a few with calipers. Enter the widest outside, the smallest hole and the thickest, so they all fit.</p></div>
+    <div class="slide"><label for="D">Marker size</label><input type="range" id="D" min="36" max="50" step="1"></div><small id="Dout"></small>
+  </section>
+<style>
+#copies{list-style:none;margin:0 0 14px;padding:0}#copies li{display:grid;grid-template-columns:minmax(0,1fr) 44px 32px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);text-align:center}#copies li>span{text-align:left;overflow-wrap:anywhere}#copies button{padding:0;font-size:22px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin:14px 0}@media(max-width:460px){.out{grid-template-columns:minmax(0,1fr)}#bed{max-width:280px}}
+#bed{width:100%;display:block}.bed{fill:light-dark(#38423c,#07120d)}.chip{stroke:#fff8;stroke-width:1}.num{font:700 18px "DM Sans",sans-serif;text-anchor:middle}.tower{fill:none;stroke:#fff9;stroke-dasharray:5 4;stroke-width:1.5}
+#pause b{display:block;font:400 34px/1.05 "Archivo Black",sans-serif}#filaments{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}#filaments li{display:flex;align-items:center;gap:8px}#filaments i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+#get{background:var(--go);border-color:var(--go);color:#fff;font:400 19px/1.2 "Archivo Black",sans-serif;padding:16px 22px;width:100%}#after{background:var(--fill);border-radius:10px;padding:16px;margin:14px 0 20px}#steps{padding-left:1.3em}#steps li{margin-bottom:6px}
+</style>
+  <section><h2>Print</h2>
+    <div class="group"><label for="printer">Printer</label><select id="printer"></select><p class="err" id="trust"></p></div>
+    <h3>Copies on the plate</h3><ul id="copies"></ul>
+    <div class="out"><div><svg id="bed" role="img" aria-label="Where the markers sit on the plate"></svg><small id="fit"></small></div><div><h3>Pause for the washer</h3><div id="pause"></div><ul id="filaments"></ul></div></div>
+    <button type="button" id="get">Download print file</button><p class="err" id="getwhy"></p><p id="said" role="status" style="margin-top:10px"></p>
+    <div id="after" hidden><h3>Printed one? Show us.</h3><div data-follow></div></div>
+    <h3>Then</h3><ol id="steps"></ol>
+    <button type="button" id="getstl">Download STL files instead</button><p style="margin-top:8px"><small>STL files have no colours or settings, so there is one file for each colour.</small></p>
+  </section>
+  <section><h2>Your design</h2><p>It’s kept in this browser. Save a copy to back it up or send it to someone, who can open it here.</p><div class="row"><button type="button" id="savefile">Save design</button><button type="button" id="openfile">Open design</button><button type="button" id="reset">Start again</button></div><input type="file" id="jfile" accept=".json,application/json" hidden><p class="err" id="openbad" role="alert"></p></section>
+</div>
+</main>
+<script src="templates.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="/site.js"></script>
+</body>
+</html>
