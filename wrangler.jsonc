@@ -1,6 +1,6 @@
 {
   // Tells Cloudflare to serve everything in the "public" folder.
-  "name": "my3dprintedlife",
+  "name": "my3dprintedlife-site",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "not_found_handling": "404-page" }
 }
